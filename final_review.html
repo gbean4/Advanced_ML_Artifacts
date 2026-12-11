@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced ML Final Review</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#17202e;--quiet:#5b6577;--line:#d9dee7;--accent:#2f5fd0;--accent2:#c2571a;--accent3:#23805a;--code:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#10141c;--card:#181e29;--ink:#e6e9f0;--quiet:#9aa4b8;--line:#2c3547;--accent:#7ea4ff;--accent2:#f0955a;--accent3:#58c497;--code:#111723}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main,header{max-width:860px;margin:0 auto;padding:0 16px}
+header{padding-top:28px}
+h1{margin:6px 0;font-size:1.9rem}
+a{color:var(--accent)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.bar div{max-width:828px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap}
+input[type=search]{flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+button{padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem}
+button:hover{border-color:var(--accent)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:0 18px;scroll-margin-top:70px}
+summary{cursor:pointer;padding:14px 0;font-weight:650;font-size:1.15rem}
+details[open]{padding-bottom:12px}
+h3{margin:22px 0 6px;font-size:1.02rem}
+.table{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--code)}
+.eqbox{border:1px solid var(--line);border-radius:10px;margin:12px 0;overflow:hidden}
+.math{padding:4px 12px;overflow-x:auto}
+.src{display:flex;gap:8px;align-items:flex-start;background:var(--code);padding:8px 10px}
+.src pre{margin:0;flex:1;overflow-x:auto;font-size:.8rem;color:var(--quiet)}
+.words{border-left:3px solid var(--accent);padding-left:12px}
+.demo{border:1px dashed var(--line);border-radius:10px;padding:12px;margin:14px 0}
+.demo label{display:flex;gap:10px;align-items:center;font-size:.9rem;flex-wrap:wrap}
+.demo input[type=range]{flex:1;min-width:140px}
+.readout{font-variant-numeric:tabular-nums;font-weight:600;font-size:.92rem;margin:6px 0 0}
+svg{display:block;width:100%;height:auto;max-width:640px;margin:8px auto}
+svg text{fill:var(--ink);font-size:13px}
+.ax{stroke:var(--line);fill:none;stroke-width:1.5}
+.c1{stroke:var(--accent);fill:none;stroke-width:2.5}
+.c2{stroke:var(--accent2);fill:none;stroke-width:2.5}
+.c3{stroke:var(--accent3);fill:none;stroke-width:2.5}
+.dash{stroke-dasharray:5 5}
+.box{fill:none;stroke:var(--quiet)}
+.out{fill:var(--accent);fill-opacity:.15;stroke:var(--accent)}
+.key span{margin-right:14px;font-size:.88rem;white-space:nowrap}
+.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+@media print{.bar,button,input[type=range]{display:none}details{break-inside:auto}}
+</style>
+</head>
+<body>
+<header>
+<a href="./">&larr; All study artifacts</a>
+<h1>Advanced ML Final Review</h1>
+<p>Definitions, equations in words, and when to use each method. Every equation has its LaTeX source with a copy button.</p>
+</header>
+<div class="bar"><div>
+<input type="search" id="q" placeholder="Search: ROC, prior, kernel..." aria-label="Search the notes">
+<button id="openAll">Expand all</button><button id="closeAll">Collapse all</button>
+</div></div>
+<main>
+<p id="none" hidden>No section matches that search.</p>
+
+<details open><summary>Quick lookup: what is the question asking?</summary>
+<div class="table"><table>
+<tr><th>If the question says...</th><th>Think...</th><th>Section</th></tr>
+<tr><td>"Would more data help?"</td><td>Epistemic (yes) or aleatoric (no)</td><td><a href="#s1">1</a></td></tr>
+<tr><td>"Ignoring y" / "given x"</td><td>Marginal / conditional</td><td><a href="#s2">2</a></td></tr>
+<tr><td>"Average over all parameters"</td><td>Posterior predictive</td><td><a href="#s2">2</a></td></tr>
+<tr><td>"Closed-form posterior"</td><td>Conjugate prior</td><td><a href="#s3">3</a></td></tr>
+<tr><td>"Observed some Gaussian variables"</td><td>Conditional Gaussian</td><td><a href="#s4">4</a></td></tr>
+<tr><td>"Subpopulations" / "several peaks"</td><td>Mixture model</td><td><a href="#s5">5</a></td></tr>
+<tr><td>"Little data, prior belief"</td><td>MAP</td><td><a href="#s6">6</a></td></tr>
+<tr><td>"Average training loss"</td><td>ERM</td><td><a href="#s6">6</a></td></tr>
+<tr><td>"Train low, test high"</td><td>High variance</td><td><a href="#s6">6</a></td></tr>
+<tr><td>"How uncertain / different / dependent"</td><td>Entropy / KL / mutual information</td><td><a href="#s7">7</a></td></tr>
+<tr><td>"Can it generate data?"</td><td>Generative vs. discriminative</td><td><a href="#s8">8</a></td></tr>
+<tr><td>"Threshold" / "false alarms"</td><td>ROC</td><td><a href="#s9">9</a></td></tr>
+<tr><td>"Estimate a density"</td><td>KDE</td><td><a href="#s10">10</a></td></tr>
+<tr><td>"Regression with error bars"</td><td>Gaussian process</td><td><a href="#s10">10</a></td></tr>
+<tr><td>"Reduce variance / bias"</td><td>Bagging / boosting</td><td><a href="#s11">11</a></td></tr>
+<tr><td>"Curved manifold"</td><td>Nonlinear dimensionality reduction</td><td><a href="#s12">12</a></td></tr>
+</table></div>
+</details>
+
+<details id="s1"><summary>1. Epistemic vs. aleatoric uncertainty</summary>
+<p><b>Epistemic uncertainty is what the model doesn't know yet. Aleatoric uncertainty is randomness in the world itself.</b></p>
+<div class="table"><table>
+<tr><th></th><th>Epistemic (knowledge)</th><th>Aleatoric (data)</th></tr>
+<tr><td>Cause</td><td>Too little data, unsure about parameters or model</td><td>Noise, overlapping classes, inherent chance</td></tr>
+<tr><td>More data helps?</td><td>Yes, it shrinks</td><td>No, it stays</td></tr>
+<tr><td>Example</td><td>A coin you have never flipped: is it biased?</td><td>A known fair coin: what will the next flip be?</td></tr>
+<tr><td>In a GP</td><td>Wide band far from training points</td><td>Noise variance &sigma;&sup2;<sub>n</sub></td></tr>
+<tr><td>Use it for</td><td>Active learning, out-of-distribution detection, safe exploration</td><td>Realistic error limits, predicting a range</td></tr>
+</table></div>
+<pre class="eq">\mathrm{Var}[y \mid x, D] = \mathbb{E}_{\theta \mid D}\left[\mathrm{Var}(y \mid x, \theta)\right] + \mathrm{Var}_{\theta \mid D}\left(\mathbb{E}[y \mid x, \theta]\right)</pre>
+<p class="words">Total uncertainty = the average noise each plausible model predicts (aleatoric) + how much the plausible models disagree (epistemic).</p>
+<p><b>Test tip:</b> ask "would infinite data remove it?" Yes means epistemic. No means aleatoric. Adding new <i>features</i> can reduce what looked like noise, because it changes the problem.</p>
+</details>
+
+<details id="s2"><summary>2. Probability basics</summary>
+<div class="table"><table>
+<tr><th>Term</th><th>Notation</th><th>In words</th><th>Used for</th></tr>
+<tr><td>Joint</td><td>p(x, y)</td><td>x and y both happen</td><td>Whole system; generative models</td></tr>
+<tr><td>Marginal</td><td>p(x)</td><td>x, ignoring y (summed out)</td><td>Removing hidden variables</td></tr>
+<tr><td>Conditional</td><td>p(y | x)</td><td>y once x is known</td><td>Prediction; discriminative models</td></tr>
+<tr><td>Posterior predictive</td><td>p(y* | x*, D)</td><td>A new outcome after learning from D</td><td>Forecasting with honest uncertainty</td></tr>
+</table></div>
+<h3>Sum rule</h3>
+<pre class="eq">p(x) = \sum_y p(x, y)</pre>
+<p class="words">To get x alone, add the joint over every value of y (integrate if continuous).</p>
+<h3>Product rule and conditional</h3>
+<pre class="eq">p(x, y) = p(x \mid y)\, p(y) = p(y \mid x)\, p(x)</pre>
+<pre class="eq">p(y \mid x) = \frac{p(x, y)}{p(x)}</pre>
+<p class="words">Zoom in on the cases where x happened, then renormalize.</p>
+<p><b>Independence:</b> p(x, y) = p(x) p(y). <b>Conditional independence:</b> p(x, y | z) = p(x | z) p(y | z).</p>
+<div class="table"><table>
+<tr><th></th><th>Rain</th><th>No rain</th><th>Marginal</th></tr>
+<tr><td>Cloudy</td><td>0.30</td><td>0.20</td><td>0.50</td></tr>
+<tr><td>Clear</td><td>0.05</td><td>0.45</td><td>0.50</td></tr>
+<tr><td>Marginal</td><td>0.35</td><td>0.65</td><td>1.00</td></tr>
+</table></div>
+<p>Joint p(cloudy, rain) = 0.30. Marginal p(rain) = 0.35. Conditional p(rain | cloudy) = 0.30 / 0.50 = 0.60.</p>
+<h3>Posterior predictive</h3>
+<pre class="eq">p(y^* \mid x^*, D) = \int p(y^* \mid x^*, \theta)\, p(\theta \mid D)\, d\theta</pre>
+<p class="words">Every possible parameter value makes a prediction; average them, weighted by how believable each is after the data.</p>
+<p><b>Plug-in shortcut:</b> use one estimate, p(y* | x*, &theta;&#770;). Cheaper, but overconfident with little data.</p>
+</details>
+
+<details id="s3"><summary>3. Bayes' law and conjugate priors</summary>
+<pre class="eq">p(\theta \mid D) = \frac{p(D \mid \theta)\, p(\theta)}{p(D)}</pre>
+<p class="words">Belief after data = (how well &theta; explains the data &times; belief before) &divide; overall probability of the data.</p>
+<div class="table"><table>
+<tr><th>Term</th><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>Prior</td><td>p(&theta;)</td><td>Belief before data</td></tr>
+<tr><td>Likelihood</td><td>p(D | &theta;)</td><td>How probable the data is if &theta; were true</td></tr>
+<tr><td>Evidence</td><td>p(D)</td><td>Normalizer; also compares models</td></tr>
+<tr><td>Posterior</td><td>p(&theta; | D)</td><td>Updated belief</td></tr>
+</table></div>
+<p><b>Use it for:</b> medical tests, spam filtering, turning p(effect | cause) into p(cause | effect).</p>
+<p><b>Base-rate example:</b> 1% are sick, the test catches 90% of the sick and falsely flags 5% of the healthy. p(sick | positive) = 0.009 / 0.0585 &asymp; 15%.</p>
+<h3>Conjugate priors</h3>
+<p>A prior is <b>conjugate</b> to a likelihood when the posterior is in the same family. You update by adding counts, with no hard integral.</p>
+<div class="table"><table>
+<tr><th>Likelihood</th><th>Prior</th><th>Posterior after N observations</th><th>Application</th></tr>
+<tr><td>Bernoulli / binomial</td><td>Beta(a, b)</td><td>Beta(a + successes, b + failures)</td><td>Click rates, A/B tests</td></tr>
+<tr><td>Categorical / multinomial</td><td>Dirichlet(&alpha;)</td><td>Dirichlet(&alpha; + counts)</td><td>Word frequencies</td></tr>
+<tr><td>Poisson</td><td>Gamma(a, rate b)</td><td>Gamma(a + &Sigma;x, b + N)</td><td>Calls per hour</td></tr>
+<tr><td>Exponential</td><td>Gamma(a, rate b)</td><td>Gamma(a + N, b + &Sigma;x)</td><td>Time to failure</td></tr>
+<tr><td>Gaussian, unknown mean</td><td>Gaussian</td><td>Gaussian (precisions add)</td><td>Sensor calibration</td></tr>
+<tr><td>Gaussian, unknown variance</td><td>Inverse-gamma</td><td>Inverse-gamma</td><td>Noise level</td></tr>
+<tr><td>Gaussian, both unknown</td><td>Normal-inverse-Wishart</td><td>Normal-inverse-Wishart</td><td>Multivariate modeling</td></tr>
+</table></div>
+<p><b>Beta formulas:</b> mean = a / (a + b). Mode = (a &minus; 1) / (a + b &minus; 2) for a, b &gt; 1. Beta(1, 1) is uniform.</p>
+<div class="demo">
+<b>Try it: Beta-Bernoulli update</b>
+<label>Prior a <input type="range" id="ba" min="1" max="10" value="2"><output></output></label>
+<label>Prior b <input type="range" id="bb" min="1" max="10" value="2"><output></output></label>
+<label>Heads <input type="range" id="bh" min="0" max="30" value="7"><output></output></label>
+<label>Tails <input type="range" id="bt" min="0" max="30" value="3"><output></output></label>
+<svg viewBox="0 0 600 220" role="img" aria-label="Prior and posterior Beta densities"><path class="ax" d="M30 190H570"/><path id="bPrior" class="c2 dash"/><path id="bPost" class="c1"/><text x="30" y="210">0</text><text x="296" y="210">0.5</text><text x="562" y="210">1</text></svg>
+<div class="key"><span><i style="background:var(--accent2)"></i>prior</span><span><i style="background:var(--accent)"></i>posterior</span></div>
+<p class="readout" id="bOut"></p>
+</div>
+</details>
+
+<details id="s4"><summary>4. Gaussians: marginal and conditional</summary>
+<p><b>If variables are jointly Gaussian, every marginal and conditional is also Gaussian.</b> About 68% of a 1D Gaussian is within 1&sigma; and 95% within 2&sigma;.</p>
+<pre class="eq">\mathcal{N}(x \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)</pre>
+<pre class="eq">\begin{bmatrix} x_1 \\ x_2 \end{bmatrix} \sim \mathcal{N}\left( \begin{bmatrix} \mu_1 \\ \mu_2 \end{bmatrix}, \begin{bmatrix} \Sigma_{11} &amp; \Sigma_{12} \\ \Sigma_{21} &amp; \Sigma_{22} \end{bmatrix} \right)</pre>
+<h3>Marginal</h3>
+<pre class="eq">p(x_1) = \mathcal{N}(x_1 \mid \mu_1, \Sigma_{11})</pre>
+<p class="words">Keep only your variable's own mean and covariance block.</p>
+<h3>Conditional</h3>
+<pre class="eq">\mu_{1|2} = \mu_1 + \Sigma_{12}\Sigma_{22}^{-1}(x_2 - \mu_2)</pre>
+<pre class="eq">\Sigma_{1|2} = \Sigma_{11} - \Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}</pre>
+<p class="words">New mean = old mean + (how related) &times; (how surprising x<sub>2</sub> was). New variance = old variance &minus; the part x<sub>2</sub> explains.</p>
+<div class="demo">
+<b>Try it: condition on x<sub>2</sub></b> (means 0, variances 1)
+<label>Covariance <input type="range" id="gr" min="-0.95" max="0.95" step="0.05" value="0.8"><output></output></label>
+<label>Observed x<sub>2</sub> <input type="range" id="gx" min="-2" max="2" step="0.1" value="1"><output></output></label>
+<svg viewBox="0 0 600 260" role="img" aria-label="Marginal and conditional densities of x1"><path class="ax" d="M30 220H570"/><path id="gMarg" class="c2 dash"/><path id="gCond" class="c1"/><text x="30" y="242">-3</text><text x="296" y="242">0</text><text x="556" y="242">3</text></svg>
+<div class="key"><span><i style="background:var(--accent2)"></i>marginal of x1</span><span><i style="background:var(--accent)"></i>conditional</span></div>
+<p class="readout" id="gOut"></p>
+</div>
+<p><b>Use it for:</b> missing values, GP regression, sensor fusion. Zero covariance means independent for jointly Gaussian variables (not in general).</p>
+</details>
+
+<details id="s5"><summary>5. Mixture models</summary>
+<p><b>Each data point came from one of K hidden groups, each with its own simple distribution.</b></p>
+<pre class="eq">p(x) = \sum_{k=1}^{K} \pi_k\, p_k(x)</pre>
+<p class="words">For each group, (chance of picking it &times; chance it produces x), all added up. Weights are non-negative and sum to 1.</p>
+<ul><li><b>Latent variable z:</b> the hidden group label.</li><li><b>Responsibility:</b> p(z = k | x), a soft cluster assignment from Bayes' law.</li><li><b>EM:</b> E-step computes responsibilities; M-step updates weights and parameters.</li></ul>
+<div class="table"><table>
+<tr><th>Type</th><th>Component</th><th>Use for</th></tr>
+<tr><td>Gaussian mixture</td><td>Gaussian</td><td>Elliptical clusters, density estimation, anomalies</td></tr>
+<tr><td>Bernoulli mixture</td><td>Yes/no features</td><td>Binary images, surveys</td></tr>
+<tr><td>Multinomial mixture</td><td>Word counts</td><td>Grouping documents</td></tr>
+</table></div>
+<p><b>Watch out:</b> choose K (BIC or validation); EM finds a local optimum; K-means is the hard-assignment special case with equal spherical clusters.</p>
+<p>Demos: <a href="EM_algorithm.html">EM</a>, <a href="clustering_2.html">mixture models</a></p>
+</details>
+
+<details id="s6"><summary>6. MLE, MAP, ERM, bias-variance</summary>
+<h3>MLE vs. MAP</h3>
+<pre class="eq">\hat{\theta}_{MLE} = \arg\max_\theta \sum_{n=1}^{N} \log p(y_n \mid x_n, \theta)</pre>
+<pre class="eq">\hat{\theta}_{MAP} = \arg\max_\theta \left[ \sum_{n=1}^{N} \log p(y_n \mid x_n, \theta) + \log p(\theta) \right]</pre>
+<p class="words">Add up the log-probability of every training point. MAP adds a bonus for parameters the prior likes.</p>
+<div class="table"><table>
+<tr><th></th><th>MLE</th><th>MAP</th></tr>
+<tr><td>Prior</td><td>None</td><td>Yes</td></tr>
+<tr><td>Small data</td><td>Overfits (3 heads in 3 flips gives p = 1)</td><td>Prior protects you</td></tr>
+<tr><td>Large data</td><td colspan="2">The two converge</td></tr>
+<tr><td>Output</td><td>Point estimate</td><td>Point estimate, not the full posterior</td></tr>
+<tr><td>Use when</td><td>Lots of data</td><td>Little data, many parameters</td></tr>
+</table></div>
+<p>Gaussian noise + MLE = least squares. Gaussian prior = L2 (ridge). Laplace prior = L1 (lasso). Uniform prior: MAP = MLE.</p>
+<h3>Empirical risk minimization</h3>
+<pre class="eq">\hat{f} = \arg\min_{f \in \mathcal{F}} \frac{1}{N} \sum_{n=1}^{N} L(y_n, f(x_n)) + \lambda C(f)</pre>
+<p class="words">Average the penalty for mistakes, plus &lambda; times a complexity penalty. &lambda; = 0 is plain ERM; &lambda; &gt; 0 is regularized risk minimization.</p>
+<div class="table"><table>
+<tr><th>Loss</th><th>Formula (m = y&middot;f(x), y = &plusmn;1)</th><th>Method</th></tr>
+<tr><td>Squared</td><td>(y &minus; f(x))&sup2;</td><td>Linear regression</td></tr>
+<tr><td>0-1</td><td>1 if wrong, else 0</td><td>The real goal, hard to optimize</td></tr>
+<tr><td>Log loss</td><td>log(1 + e<sup>&minus;m</sup>)</td><td>Logistic regression</td></tr>
+<tr><td>Hinge</td><td>max(0, 1 &minus; m)</td><td>SVM</td></tr>
+<tr><td>Exponential</td><td>e<sup>&minus;m</sup></td><td>AdaBoost</td></tr>
+</table></div>
+<p>MLE is ERM with negative log-likelihood loss. Check models with validation or cross-validation.</p>
+<h3>Bias-variance tradeoff</h3>
+<pre class="eq">\mathbb{E}\left[(y - \hat{f}(x))^2\right] = \left(\mathbb{E}[\hat{f}(x)] - f(x)\right)^2 + \mathrm{Var}(\hat{f}(x)) + \sigma^2</pre>
+<p class="words">How far off the average model is (bias&sup2;), plus how much models change between training sets (variance), plus irreducible noise.</p>
+<div class="table"><table>
+<tr><th>Symptom</th><th>Diagnosis</th><th>Fix</th></tr>
+<tr><td>High train and test error</td><td>High bias (underfit)</td><td>Bigger model, more features, less regularization, boosting</td></tr>
+<tr><td>Low train, much higher test error</td><td>High variance (overfit)</td><td>More data, more regularization, simpler model, bagging</td></tr>
+</table></div>
+<svg viewBox="0 0 600 270" role="img" aria-label="Total error is lowest at medium complexity"><path class="ax" d="M40 20V230H570"/><path id="vBias" class="c1"/><path id="vVar" class="c2"/><path id="vTot" class="c3"/><text x="305" y="258" text-anchor="middle">model complexity</text><text x="48" y="22">error</text></svg>
+<div class="key"><span><i style="background:var(--accent3)"></i>total</span><span><i style="background:var(--accent)"></i>bias&sup2;</span><span><i style="background:var(--accent2)"></i>variance</span></div>
+<p>Demo: <a href="bias_variance.html">bias-variance</a></p>
+</details>
+
+<details id="s7"><summary>7. Entropy, mutual information, KL divergence</summary>
+<h3>Entropy</h3>
+<pre class="eq">H(X) = -\sum_x p(x) \log p(x)</pre>
+<p class="words">The average surprise of an outcome. With log base 2 the unit is bits.</p>
+<ul><li>Fair coin: 1 bit. 90/10 coin: about 0.47. Certain outcome: 0.</li><li>Maximum is log K, when all K outcomes are equally likely.</li><li>Conditional entropy H(Y | X) = H(X, Y) &minus; H(X).</li><li>Cross-entropy H(p, q) = &minus;&Sigma; p log q, the usual classification loss.</li><li>Use for tree splits (information gain) and compression.</li></ul>
+<h3>KL divergence</h3>
+<pre class="eq">D_{KL}(p \,\|\, q) = \sum_x p(x) \log \frac{p(x)}{q(x)} = H(p, q) - H(p)</pre>
+<p class="words">The extra cost of using q when the truth is p.</p>
+<ul><li>Always &ge; 0; zero only when p = q. Not symmetric.</li><li>Minimizing KL from the data to the model is MLE.</li><li>Forward KL(p&#8214;q) covers all modes; reverse KL(q&#8214;p) locks onto one.</li><li>Use for variational inference, VAEs, t-SNE, data drift.</li></ul>
+<h3>Mutual information</h3>
+<pre class="eq">I(X; Y) = H(X) - H(X \mid Y) = D_{KL}\big(p(x,y) \,\|\, p(x)p(y)\big)</pre>
+<p class="words">How much knowing Y reduces uncertainty about X; how far the pair is from independent.</p>
+<ul><li>Symmetric, &ge; 0; zero only if independent.</li><li>Catches nonlinear relationships correlation misses.</li><li>Use for feature selection and comparing clusterings.</li></ul>
+<p>Demos: <a href="forwardvreverseKL.html">KL</a>, <a href="MI_explorer.html">mutual information</a></p>
+</details>
+
+<details id="s8"><summary>8. Generative vs. discriminative, Naive Bayes</summary>
+<p><b>Generative models describe how data is produced, p(x) or p(x, y). Discriminative models only learn y from x, p(y | x) or a boundary.</b></p>
+<p><b>One-question test:</b> could the fitted model create a new, realistic x? Yes means generative.</p>
+<div class="table"><table>
+<tr><th></th><th>Generative</th><th>Discriminative</th></tr>
+<tr><td>Strengths</td><td>Missing features, little data, unlabeled data, new classes, outliers</td><td>Usually more accurate with lots of data; fewer assumptions about x</td></tr>
+<tr><td>Weakness</td><td>Wrong assumptions about x hurt</td><td>Can't generate data; can be confident on strange inputs</td></tr>
+</table></div>
+<div class="table"><table>
+<tr><th>Method</th><th>Type</th><th>Why</th></tr>
+<tr><td>Naive Bayes</td><td>Generative</td><td>Models p(x | y) and p(y)</td></tr>
+<tr><td>GDA, LDA, QDA</td><td>Generative</td><td>A Gaussian per class, despite "discriminant"</td></tr>
+<tr><td>Mixture models</td><td>Generative</td><td>p(x) with hidden groups</td></tr>
+<tr><td>Hidden Markov model</td><td>Generative</td><td>Joint of states and observations</td></tr>
+<tr><td>KDE</td><td>Generative</td><td>Estimates p(x); can sample</td></tr>
+<tr><td>VAE, GAN, diffusion, language models</td><td>Generative</td><td>Produce new data</td></tr>
+<tr><td>Linear and logistic regression</td><td>Discriminative</td><td>y given x</td></tr>
+<tr><td>SVM, RVM</td><td>Discriminative</td><td>Boundary or p(y | x)</td></tr>
+<tr><td>Trees, random forest, boosting</td><td>Discriminative</td><td>Map x to y</td></tr>
+<tr><td>Neural network classifier</td><td>Discriminative</td><td>Outputs p(y | x)</td></tr>
+<tr><td>k-nearest neighbors</td><td>Discriminative (usual answer)</td><td>Votes on y near x</td></tr>
+<tr><td>GP regression or classification</td><td>Discriminative</td><td>Prior over functions; x never modeled</td></tr>
+</table></div>
+<h3>Naive Bayes</h3>
+<p>Assumes <b>features are independent once you know the class</b>.</p>
+<pre class="eq">p(y = c \mid x) \propto \pi_c \prod_{d=1}^{D} p(x_d \mid y = c)</pre>
+<p class="words">Class score = how common the class is &times; each feature's probability in that class. Pick the biggest. Add logs in code to avoid underflow.</p>
+<div class="table"><table>
+<tr><th>Variant</th><th>Features</th><th>Use</th></tr>
+<tr><td>Bernoulli</td><td>Present or absent</td><td>Short text</td></tr>
+<tr><td>Multinomial</td><td>Counts</td><td>Documents, spam</td></tr>
+<tr><td>Gaussian</td><td>Real numbers</td><td>Sensor or medical data</td></tr>
+</table></div>
+<p><b>Use when:</b> many features, little data, fast baseline. <b>Pitfalls:</b> correlated features are double-counted. Unseen words give probability 0; fix with Laplace smoothing, (count + 1) / (total + number of options).</p>
+<p>Demos: <a href="classifier_concepts.html">classifiers</a>, <a href="GDAvsLDA.html">GDA vs. LDA</a></p>
+</details>
+
+<details id="s9"><summary>9. ROC curves</summary>
+<p><b>True positive rate against false positive rate as the decision threshold slides.</b></p>
+<div class="table"><table>
+<tr><th>Measure</th><th>Formula</th><th>In words</th></tr>
+<tr><td>TPR (recall, sensitivity)</td><td>TP / (TP + FN)</td><td>Share of real positives caught</td></tr>
+<tr><td>FPR</td><td>FP / (FP + TN)</td><td>Share of real negatives falsely flagged</td></tr>
+<tr><td>Specificity</td><td>1 &minus; FPR</td><td>Share of negatives cleared</td></tr>
+<tr><td>Precision</td><td>TP / (TP + FP)</td><td>Share of alarms that were real</td></tr>
+</table></div>
+<div class="demo">
+<b>Try it: move the threshold</b>
+<label>Threshold <input type="range" id="rt" min="-3" max="5" step="0.1" value="1"><output></output></label>
+<svg viewBox="0 0 420 390" role="img" aria-label="ROC curve with the current threshold marked" style="max-width:420px"><path class="ax" d="M60 30H380V350H60Z"/><path class="ax dash" d="M60 350L380 30"/><path id="rCurve" class="c1"/><circle id="rDot" r="7" fill="var(--accent2)"/><text x="220" y="378" text-anchor="middle">false positive rate</text><text transform="translate(40 190) rotate(-90)" text-anchor="middle">true positive rate</text></svg>
+<p class="readout" id="rOut"></p>
+<p>Illustration: negative scores follow N(0, 1) and positive scores N(2, 1).</p>
+</div>
+<ul><li><b>AUC:</b> 1 is perfect, 0.5 is guessing. It is the chance a random positive scores above a random negative.</li><li>Lower the threshold when misses are costly; raise it when false alarms are costly.</li><li><b>Equal error rate:</b> where FPR = 1 &minus; TPR. Lower is better.</li><li>With very rare positives, use a precision-recall curve.</li></ul>
+</details>
+
+<details id="s10"><summary>10. Kernel density estimation and Gaussian process regression</summary>
+<p><b>KDE estimates p(x). GP regression predicts y from x with error bars.</b> Both are non-parametric.</p>
+<h3>KDE</h3>
+<pre class="eq">\hat{p}(x) = \frac{1}{N h} \sum_{n=1}^{N} K\left(\frac{x - x_n}{h}\right)</pre>
+<p class="words">(1D) Put a bump on every data point, add them, scale to area 1. h is the bandwidth.</p>
+<ul><li>Small h: spiky, high variance. Large h: over-smoothed, high bias. Choose by cross-validation.</li><li>Use for smooth histograms, anomaly detection, class-conditional densities.</li><li>Avoid in many dimensions or with huge datasets.</li></ul>
+<h3>Gaussian process regression</h3>
+<p>A prior over functions: any finite set of function values is jointly Gaussian. The kernel k(x, x&prime;) sets how similar two outputs should be.</p>
+<pre class="eq">\mu_* = k_*^\top (K + \sigma_n^2 I)^{-1} y</pre>
+<pre class="eq">\sigma_*^2 = k_{**} - k_*^\top (K + \sigma_n^2 I)^{-1} k_*</pre>
+<p class="words">(Zero prior mean) K compares training points, k<sub>*</sub> compares the test point with them, k<sub>**</sub> is the test point with itself. Variance = prior uncertainty minus what the data explained. For a new noisy observation add &sigma;<sub>n</sub>&sup2;.</p>
+<p><b>Tiny example:</b> no noise, k(x, x) = 1, one observation y = 2, similarity 0.5. Mean = 1, variance = 0.75.</p>
+<div class="table"><table>
+<tr><th>Kernel</th><th>Assumes</th></tr>
+<tr><td>Linear</td><td>Straight-line trend</td></tr>
+<tr><td>Polynomial</td><td>Polynomial trend and interactions</td></tr>
+<tr><td>RBF</td><td>Very smooth function</td></tr>
+</table></div>
+<p><b>Use when</b> data is small and you need uncertainty (Bayesian optimization, spatial mapping). <b>Avoid</b> for large N: cost grows as N&sup3;.</p>
+<p>Demos: <a href="kdenavigator.html">KDE</a>, <a href="gaussian_process.html">Gaussian process</a></p>
+</details>
+
+<details id="s11"><summary>11. Boosting, bagging, stacking</summary>
+<p><b>Bagging averages, boosting corrects, stacking learns how to combine.</b></p>
+<div class="table"><table>
+<tr><th></th><th>Bagging</th><th>Boosting</th><th>Stacking</th></tr>
+<tr><td>How</td><td>Bootstrap samples, vote or average</td><td>Each weak model fixes earlier errors</td><td>Meta-model on other models' predictions</td></tr>
+<tr><td>Order</td><td>Parallel</td><td>Sequential</td><td>Layered</td></tr>
+<tr><td>Base models</td><td>Strong, unstable (deep trees)</td><td>Weak (stumps)</td><td>Different types</td></tr>
+<tr><td>Mainly reduces</td><td>Variance</td><td>Bias</td><td>What single models miss</td></tr>
+<tr><td>Examples</td><td>Random forest</td><td>AdaBoost, LogitBoost, XGBoost</td><td>Logistic regression over SVM + forest + net</td></tr>
+<tr><td>Use when</td><td>Overfitting</td><td>Underfitting; tabular data</td><td>Several good, different models</td></tr>
+<tr><td>Risk</td><td>Little help for stable models</td><td>Overfits noisy labels</td><td>Leakage, complexity</td></tr>
+</table></div>
+<ul><li>A bootstrap sample holds about 63% of unique points; the out-of-bag rest give free validation.</li><li>Random forest also picks random feature subsets at each split.</li><li>Boosted model: F(x) = &Sigma; &beta;<sub>m</sub> F<sub>m</sub>(x).</li><li>Gradient boosting fits each new learner to the negative gradient of the loss.</li><li>Train a stacking meta-model on out-of-fold predictions.</li></ul>
+<p>Variance of the average of M models with variance &sigma;&sup2; and pairwise correlation &rho;:</p>
+<pre class="eq">\rho\sigma^2 + \frac{1-\rho}{M}\sigma^2</pre>
+<p class="words">Adding models shrinks only the second part; the correlated part stays.</p>
+<p>Demos: <a href="boosting.html">AdaBoost vs. LogitBoost</a>, <a href="gradient_boosting_dashboard.html">gradient boosting</a>, <a href="CART.html">CART</a></p>
+</details>
+
+<details id="s12"><summary>12. Linear vs. nonlinear dimensionality reduction</summary>
+<p><b>Describe data with fewer numbers. Linear methods project onto a flat surface; nonlinear methods follow curves.</b></p>
+<div class="table"><table>
+<tr><th></th><th>Linear</th><th>Nonlinear</th></tr>
+<tr><td>Mapping</td><td>z = W<sup>T</sup>(x &minus; &mu;)</td><td>Curved function or neighbor-based layout</td></tr>
+<tr><td>Examples</td><td>PCA, probabilistic PCA, factor analysis, Fisher LDA</td><td>Kernel PCA, autoencoder, VAE, Isomap, LLE, t-SNE, UMAP</td></tr>
+<tr><td>Strengths</td><td>Fast, interpretable, works on new points</td><td>Captures curved structure</td></tr>
+<tr><td>Weaknesses</td><td>Flattens curves onto each other</td><td>Tuning-sensitive, costly, hard to interpret</td></tr>
+<tr><td>Use when</td><td>Compression, denoising, preprocessing</td><td>Visualizing clusters; curved manifolds</td></tr>
+</table></div>
+<p><b>PCA in words:</b> center the data, take the top eigenvectors of the covariance matrix, keep the first few. This minimizes squared reconstruction error among linear projections. Scale features first if units differ.</p>
+<p>Demos: <a href="PCA.html">PCA</a>, <a href="manifold_learning.html">manifold learning</a></p>
+</details>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const all = [...document.querySelectorAll('details')];
+
+function copyText(text, btn){
+  const done = ok => { btn.textContent = ok ? 'Copied' : 'Press Ctrl+C'; setTimeout(()=>btn.textContent='Copy',1500); };
+  const fallback = () => {
+    const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    t.remove(); done(ok);
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(()=>done(true), fallback); else fallback();
+}
+
+document.querySelectorAll('pre.eq').forEach(pre => {
+  const box = document.createElement('div'); box.className = 'eqbox';
+  const math = document.createElement('div'); math.className = 'math';
+  const src = document.createElement('div'); src.className = 'src';
+  const btn = document.createElement('button'); btn.textContent = 'Copy';
+  const tex = pre.textContent;
+  btn.onclick = () => copyText(tex, btn);
+  pre.replaceWith(box); src.append(pre, btn); box.append(math, src);
+});
+window.addEventListener('load', () => {
+  if (!window.katex) return; // source stays visible if the math library can't load
+  document.querySelectorAll('.eqbox').forEach(b =>
+    katex.render(b.querySelector('pre').textContent, b.querySelector('.math'), {displayMode:true, throwOnError:false}));
+});
+document.querySelectorAll('table').forEach(t => t.parentElement.classList.add('table'));
+
+$('openAll').onclick = () => all.forEach(d => d.open = true);
+$('closeAll').onclick = () => all.forEach(d => d.open = false);
+$('q').oninput = e => {
+  const q = e.target.value.trim().toLowerCase(); let hits = 0;
+  all.forEach((d,i) => {
+    const match = !q || d.textContent.toLowerCase().includes(q);
+    d.hidden = !match; if (match) hits++;
+    d.open = q ? match && i > 0 : i === 0;
+  });
+  $('none').hidden = hits > 0;
+};
+function openHash(){ const d = location.hash && document.querySelector(location.hash); if (d) { d.hidden = false; d.open = true; d.scrollIntoView(); } }
+window.addEventListener('hashchange', openHash); openHash();
+window.addEventListener('beforeprint', () => all.forEach(d => d.open = true));
+
+const path = (n, fx, fy) => Array.from({length:n+1}, (_,i) => (i?'L':'M') + fx(i/n).toFixed(1) + ' ' + fy(i/n).toFixed(1)).join('');
+const normal = (x,m,s) => Math.exp(-((x-m)**2)/(2*s*s)) / (s*Math.sqrt(2*Math.PI));
+function bind(ids, draw){
+  const run = () => { const v = ids.map(id => { const el = $(id); el.nextElementSibling.textContent = el.value; return +el.value; }); draw(...v); };
+  ids.forEach(id => $(id).addEventListener('input', run)); run();
+}
+
+function lgamma(n){ let s = 0; for (let i=2;i<n;i++) s += Math.log(i); return s; } // log (n-1)! for integers
+const beta = (x,a,b) => Math.exp(lgamma(a+b) - lgamma(a) - lgamma(b)) * x**(a-1) * (1-x)**(b-1);
+bind(['ba','bb','bh','bt'], (a,b,h,t) => {
+  const A = a+h, B = b+t; let top = 1;
+  for (let i=0;i<=200;i++) top = Math.max(top, beta(i/200,a,b), beta(i/200,A,B));
+  const draw = (p,q) => path(200, u => 30+540*u, u => 190 - 170*beta(u,p,q)/top);
+  $('bPrior').setAttribute('d', draw(a,b)); $('bPost').setAttribute('d', draw(A,B));
+  const mode = A+B > 2 ? ((A-1)/(A+B-2)).toFixed(3) : 'none (flat)';
+  const mle = h+t ? (h/(h+t)).toFixed(3) : 'no data';
+  $('bOut').textContent = `Posterior Beta(${A}, ${B}). Mean ${(A/(A+B)).toFixed(3)}, MAP ${mode}, MLE ${mle}`;
+});
+
+bind(['gr','gx'], (r,x2) => {
+  const m = r*x2, v = 1 - r*r, s = Math.sqrt(v), top = Math.max(normal(0,0,1), normal(m,m,s));
+  const draw = (mu,sd) => path(300, u => 30+540*u, u => 220 - 195*normal(-3+6*u,mu,sd)/top);
+  $('gMarg').setAttribute('d', draw(0,1)); $('gCond').setAttribute('d', draw(m,s));
+  $('gOut').textContent = `Conditional mean ${m.toFixed(2)}, variance ${v.toFixed(2)}`;
+});
+
+$('vBias').setAttribute('d', path(100, u => 40+530*u, u => 230 - 180*Math.exp(-4*u)));
+$('vVar').setAttribute('d', path(100, u => 40+530*u, u => 230 - 8*Math.exp(3.2*u)));
+$('vTot').setAttribute('d', path(100, u => 40+530*u, u => 206 - 180*Math.exp(-4*u) - 8*Math.exp(3.2*u)));
+
+function cdf(x){ // standard normal CDF, polynomial approximation
+  const t = 1/(1+0.2316419*Math.abs(x));
+  const p = normal(x,0,1)*t*(0.31938153+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));
+  return x >= 0 ? 1-p : p;
+}
+const fpr = th => 1-cdf(th), tpr = th => 1-cdf(th-2);
+$('rCurve').setAttribute('d', path(200, u => 60+320*fpr(7-12*u), u => 350-320*tpr(7-12*u)));
+bind(['rt'], th => {
+  const f = fpr(th), t = tpr(th);
+  $('rDot').setAttribute('cx', 60+320*f); $('rDot').setAttribute('cy', 350-320*t);
+  $('rOut').textContent = `TPR ${t.toFixed(2)}, FPR ${f.toFixed(2)} (AUC 0.92)`;
+});
+</script>
+</body>
+</html>
